@@ -18,6 +18,15 @@
 html{scroll-behavior:smooth}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
 
+/* SPLASH */
+.splash{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+.splash-logo{width:120px;height:120px;margin-bottom:2rem}
+.splash h1{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:5px;color:var(--accent);line-height:1;margin-bottom:0.5rem}
+.splash p{font-size:12px;color:var(--text2);letter-spacing:3px;text-transform:uppercase;margin-bottom:3rem}
+.splash-btn{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:14px 40px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#000;cursor:pointer;transition:all 0.2s}
+.splash-btn:hover{background:transparent;color:var(--accent)}
+.splash-fade{opacity:0;pointer-events:none;transition:opacity 0.5s ease}
+
 /* HEADER */
 .app-header{padding:2rem 1.25rem 1.5rem;text-align:center;border-bottom:1px solid var(--border)}
 .app-header h1{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:4px;color:var(--accent);line-height:1}
@@ -154,6 +163,34 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 </style>
 </head>
 <body>
+
+<!-- SPLASH SCREEN -->
+<div class="splash" id="splash">
+  <svg class="splash-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- Outer ring -->
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#e8ff47" stroke-width="1.5" opacity="0.3"/>
+    <!-- Brick stack: 3 rows -->
+    <!-- Row 3 (top) - 2 bricks -->
+    <rect x="22" y="34" width="34" height="14" rx="2" fill="#e8ff47" opacity="0.9"/>
+    <rect x="62" y="34" width="34" height="14" rx="2" fill="#e8ff47" opacity="0.9"/>
+    <!-- Row 2 (middle) - offset 2 bricks -->
+    <rect x="32" y="52" width="34" height="14" rx="2" fill="#e8ff47" opacity="0.7"/>
+    <rect x="70" y="52" width="20" height="14" rx="2" fill="#e8ff47" opacity="0.7"/>
+    <rect x="22" y="52" width="6" height="14" rx="2" fill="#e8ff47" opacity="0.7"/>
+    <!-- Row 1 (bottom) - 2 bricks -->
+    <rect x="22" y="70" width="34" height="14" rx="2" fill="#e8ff47" opacity="0.5"/>
+    <rect x="62" y="70" width="34" height="14" rx="2" fill="#e8ff47" opacity="0.5"/>
+    <!-- mortar lines -->
+    <line x1="22" y1="50" x2="96" y2="50" stroke="#0d0d0d" stroke-width="2"/>
+    <line x1="22" y1="68" x2="96" y2="68" stroke="#0d0d0d" stroke-width="2"/>
+    <line x1="58" y1="34" x2="58" y2="48" stroke="#0d0d0d" stroke-width="2"/>
+    <line x1="68" y1="52" x2="68" y2="66" stroke="#0d0d0d" stroke-width="2"/>
+    <line x1="58" y1="70" x2="58" y2="84" stroke="#0d0d0d" stroke-width="2"/>
+  </svg>
+  <h1>BRICK BY BRICK</h1>
+  <p>Train hard. Stay consistent. Build something.</p>
+  <button class="splash-btn" onclick="enterApp()">Enter</button>
+</div>
 
 <div class="app-header" id="main-header">
   <h1>BRICK BY BRICK</h1>
@@ -806,10 +843,25 @@ function resetTimer(){ clearInterval(ti); tr=false; ts=90; document.getElementBy
 function utd(){ var m=Math.floor(ts/60),s=ts%60,el=document.getElementById('timer-display'); el.textContent=String(m).padStart(2,'0')+':'+String(Math.max(0,s)).padStart(2,'0'); el.className='timer-display'+(ts<=0?' done-color':ts<=10?' warning':''); }
 function beep(){ try{ var ctx=new(window.AudioContext||window.webkitAudioContext)(); function t(f,s,d){ var o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f; g.gain.setValueAtTime(0.4,ctx.currentTime+s); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+s+d); o.start(ctx.currentTime+s); o.stop(ctx.currentTime+s+d); } t(880,0,0.15);t(880,0.2,0.15);t(1100,0.4,0.3); }catch(e){} }
 
+// ─── SPLASH ──────────────────────────────────────────────────────────────────
+function enterApp() {
+  var splash = document.getElementById('splash');
+  splash.classList.add('splash-fade');
+  try { localStorage.setItem('bxb_visited','1'); } catch(e) {}
+  setTimeout(function(){ splash.style.display='none'; }, 500);
+}
+
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 buildNav();
 buildChips();
 renderGrid();
+
+// Auto-skip splash if returning visitor
+try {
+  if(localStorage.getItem('bxb_visited')) {
+    document.getElementById('splash').style.display='none';
+  }
+} catch(e) {}
 </script>
 </body>
 </html>
