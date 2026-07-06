@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brick by Brick</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;--surface:#161616;--surface2:#1e1e1e;--surface3:#252525;
+  --border:#2a2a2a;--border2:#333;
+  --text:#f0f0f0;--text2:#999;--text3:#555;
+  --accent:#e8ff47;--accent-dim:#c8df2a;
+  --green:#4dff91;--orange:#ff9a3c;
+  --radius:12px;--radius-sm:8px;--radius-xs:5px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
+
+/* HEADER */
+.app-header{padding:2rem 1.25rem 1.5rem;text-align:center;border-bottom:1px solid var(--border)}
+.app-header h1{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:4px;color:var(--accent);line-height:1}
+.app-header p{font-size:12px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+
+/* FOCUS NAV */
+.focus-nav{display:flex;gap:6px;flex-wrap:wrap;padding:1rem 1.25rem;border-bottom:1px solid var(--border);overflow-x:auto}
+.focus-tab{font-size:12px;font-weight:500;letter-spacing:0.5px;padding:7px 18px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;white-space:nowrap;flex-shrink:0}
+.focus-tab:hover{border-color:var(--text2);color:var(--text)}
+.focus-tab.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* FILTERS */
+.filters{padding:0.875rem 1.25rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-label{font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);min-width:80px;flex-shrink:0}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:500;padding:5px 12px;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.chip:hover{border-color:var(--text2);color:var(--text)}
+.chip.active-equip{background:#1a2040;color:#8080ff;border-color:#8080ff}
+.chip.active-duration{background:#1a3022;color:#4dff91;border-color:#4dff91}
+.chip.active-diff{background:#3d2a0a;color:#ff9a3c;border-color:#ff9a3c}
+
+/* RESULTS */
+.results-bar{padding:0.6rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+.results-count{font-size:12px;color:var(--text3)}
+.clear-btn{font-size:11px;color:var(--text3);background:transparent;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline;padding:0}
+.clear-btn:hover{color:var(--text2)}
+
+/* GRID */
+.grid-section{padding:0 1.25rem 1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.workout-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden}
+.workout-card:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-2px)}
+.workout-card.done{opacity:0.55}
+.done-ring{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+.done-ring svg{width:12px;height:12px;stroke:#000;fill:none;stroke-width:2.5}
+.card-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.badge{display:inline-block;font-size:10px;font-weight:500;letter-spacing:0.8px;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.badge-beginner{background:#1a3022;color:#4dff91}
+.badge-intermediate{background:#3d2a0a;color:#ff9a3c}
+.badge-advanced{background:#3d1a1a;color:#ff8080}
+.badge-equip{background:#1a2040;color:#8080ff}
+.badge-duration{background:#252525;color:#888}
+.workout-card h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px;line-height:1.1;margin-bottom:6px;color:var(--text)}
+.card-focus{font-size:12px;color:var(--text2)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--text3);grid-column:1/-1}
+.empty-state h3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--text2);margin-bottom:8px}
+.empty-state p{font-size:13px;line-height:1.6}
+
+/* DETAIL */
+.detail-view{display:none;padding:1.25rem}
+.det-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);border:1px solid var(--border2);background:transparent;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:1.25rem;transition:all 0.15s}
+.det-back:hover{color:var(--text);border-color:var(--text2)}
+.det-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.det-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.det-header h2{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;line-height:1;margin:8px 0 10px}
+.det-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.det-meta{font-size:12px;color:var(--text2)}
+.det-intro{background:var(--surface2);border-radius:var(--radius-sm);padding:0.875rem 1rem;font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1rem;border:1px solid var(--border)}
+
+/* PROGRESS */
+.progress-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:16px}
+.progress-bar-track{flex:1;height:6px;background:var(--border2);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s ease;width:0%}
+.progress-text{font-size:13px;font-weight:500;color:var(--text2);white-space:nowrap}
+.progress-count{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);letter-spacing:1px}
+
+/* EXERCISES */
+.exercises-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:5rem}
+.ex-row{border-bottom:1px solid var(--border)}
+.ex-row:last-child{border-bottom:none}
+.ex-row-top{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:start;padding:1rem 1.25rem;cursor:pointer;transition:background 0.12s;user-select:none}
+.ex-row-top:hover{background:var(--surface2)}
+.ex-row.checked .ex-row-top{opacity:0.45}
+.ex-row.checked .ex-name{text-decoration:line-through;color:var(--text3)}
+.ex-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text3);text-align:right;line-height:1.3;padding-top:2px}
+.ex-name{font-size:14px;font-weight:500;margin-bottom:3px;line-height:1.3}
+.ex-spec{font-size:12px;color:var(--accent-dim);font-weight:500;letter-spacing:0.2px}
+.ex-note{font-size:12px;color:var(--text2);line-height:1.5}
+.ex-swap{font-size:11px;color:var(--text3);font-style:italic;margin-top:4px}
+.itag{display:inline-block;font-size:9px;font-weight:500;letter-spacing:0.8px;text-transform:uppercase;padding:2px 5px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.it-drop{background:#3d1a1a;color:#ff8080}
+.it-timed{background:#1a2d3d;color:#7dc8ff}
+.it-rp{background:#2a1a3d;color:#b080ff}
+.it-giant{background:#1a3022;color:#80ffb8}
+.it-ss{background:#0f2a20;color:#4dff91}
+.it-21s{background:#3d2a0a;color:#ffb84d}
+.it-mech{background:#3d1a2a;color:#ff80b8}
+.it-cl{background:#3d2a1a;color:#ffcc80}
+.ex-check{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;margin-top:2px;cursor:pointer}
+.ex-check-done{background:var(--green);border-color:var(--green)}
+.ex-check svg{width:13px;height:13px;stroke:#000;fill:none;stroke-width:2.5}
+.ex-expanded{display:none;padding:0 1.25rem 1rem 1.25rem;border-top:1px solid var(--border)}
+.ex-expanded.open{display:block}
+.ex-expanded-inner{padding-top:0.875rem}
+
+/* VIDEO BUTTON — opens YouTube directly */
+.video-btn{display:inline-flex;align-items:center;gap:8px;margin-top:0.875rem;padding:9px 16px;border-radius:var(--radius-xs);border:1px solid #cc0000;background:#1a0000;color:#ff4444;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all 0.15s}
+.video-btn:hover{background:#2a0000;border-color:#ff0000;color:#ff6666}
+.video-btn svg{flex-shrink:0}
+
+/* COMPLETE */
+.complete-banner{background:linear-gradient(135deg,#1a3022,#1a2d3d);border:1px solid var(--green);border-radius:var(--radius);padding:1.5rem;text-align:center;margin-bottom:1rem}
+.complete-banner h3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--green);margin-bottom:6px}
+.complete-banner p{font-size:13px;color:var(--text2)}
+
+/* TIMER */
+.timer-panel{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:1rem 1.25rem;z-index:100;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,0.6)}
+.timer-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.timer-display{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:3px;line-height:1;color:var(--accent);text-align:center}
+.timer-display.warning{color:var(--orange)}
+.timer-display.done-color{color:var(--green)}
+.timer-btns{display:flex;gap:6px;margin-top:10px}
+.t-btn{flex:1;padding:7px 0;border-radius:var(--radius-xs);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.12s;text-align:center}
+.t-btn:hover{background:var(--surface3);color:var(--text)}
+.t-btn.primary{background:var(--accent);color:#000;border-color:var(--accent)}
+.t-btn.primary:hover{background:var(--accent-dim)}
+.timer-presets{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.t-preset{font-size:10px;padding:4px 8px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.12s}
+.t-preset:hover{border-color:var(--text2);color:var(--text2)}
+.timer-toggle{position:fixed;bottom:1.5rem;right:1.5rem;width:52px;height:52px;border-radius:50%;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,0.5)}
+.timer-toggle svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.5}
+
+@media(max-width:480px){
+  .app-header h1{font-size:40px}
+  .grid{grid-template-columns:1fr}
+  .filter-label{min-width:70px}
+  .timer-panel{bottom:0;right:0;left:0;border-radius:var(--radius) var(--radius) 0 0;min-width:unset}
+  .timer-toggle{bottom:1rem;right:1rem}
+  .det-header h2{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header" id="main-header">
+  <h1>BRICK BY BRICK</h1>
+  <p>Train hard. Stay consistent. Build something.</p>
+</div>
+
+<!-- FOCUS NAV -->
+<div class="focus-nav" id="focus-nav"></div>
+
+<!-- FILTERS -->
+<div class="filters" id="main-filters">
+  <div class="filter-row">
+    <span class="filter-label">Equipment</span>
+    <div class="filter-chips" id="chips-equip"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Duration</span>
+    <div class="filter-chips" id="chips-duration"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Difficulty</span>
+    <div class="filter-chips" id="chips-diff"></div>
+  </div>
+</div>
+
+<div class="results-bar" id="main-results">
+  <span class="results-count" id="results-count"></span>
+  <button class="clear-btn" onclick="clearFilters()">Clear filters</button>
+</div>
+
+<div class="grid-section" id="grid-section">
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="detail-view" id="detail-view">
+  <button class="det-back" onclick="closeDetail()">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Back to workouts
+  </button>
+  <div id="det-content"></div>
+</div>
+
+<!-- TIMER -->
+<button class="timer-toggle" id="timer-toggle" onclick="toggleTimer()">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 3"/><path d="M9 3h6M12 3v2"/></svg>
+</button>
+<div class="timer-panel" id="timer-panel" style="display:none">
+  <div class="timer-label">Rest Timer</div>
+  <div class="timer-display" id="timer-display">01:30</div>
+  <div class="timer-presets">
+    <button class="t-preset" onclick="setTimer(30)">30s</button>
+    <button class="t-preset" onclick="setTimer(45)">45s</button>
+    <button class="t-preset" onclick="setTimer(60)">60s</button>
+    <button class="t-preset" onclick="setTimer(90)">90s</button>
+    <button class="t-preset" onclick="setTimer(120)">2m</button>
+  </div>
+  <div class="timer-btns">
+    <button class="t-btn" onclick="resetTimer()">Reset</button>
+    <button class="t-btn primary" id="start-btn" onclick="startStop()">Start</button>
+    <button class="t-btn" onclick="toggleTimer()">Hide</button>
+  </div>
+</div>
+
+<script>
+// ─── WORKOUT DATA ─────────────────────────────────────────────────────────────
+var W = [
+  {
+    id: 'w1',
+    title: 'ARM-AGEDDON',
+    equipment: 'Dumbbells',
+    duration: '20 min',
+    difficulty: 'Advanced',
+    focus: 'Arms',
+    intro: 'Dumbbell only arm workout. Absolutely demolish your arms in 20 minutes.',
+    ex: [
+      {
+        n: 'Bicep Mechanical Drop-Set',
+        s: '3 sets x 10-12 + AMRAP',
+        i: [['mech','Mechanical Drop']],
+        t: 'Start with incline curls where you can get 10-12 max. When you reach 1 rep from failure, sit up and hit twisting curls to failure (start as hammer curl, finish supinated). When you fail, switch to just hammer curls and go again to absolute failure. Feel free to use a bit of body English on the last couple of reps.',
+        v: 'https://www.youtube.com/watch?v=W6Ts9yTMv9w'
+      },
+      {
+        n: 'Tricep Mechanical Drop-Set',
+        s: '3 sets x 10-12 + AMRAP',
+        i: [['mech','Mechanical Drop']],
+        t: 'Start with skull crushers at a weight you can do for 10-12. Use a bigger stretch, allowing the upper arms to travel back slightly — don\'t use that stretch as momentum. When you reach failure, move to pulling the dumbbells to the side after the stretch and pressing up, using a slow eccentric back to the bottom. Take those to absolute failure each time. Watch the video for the exact technique.',
+        v: 'https://www.youtube.com/watch?v=8gNRIs-a9CI'
+      },
+      {
+        n: 'Incline Bench Dumbbell Preacher Curls',
+        s: '2 sets x 12-15',
+        i: [['timed','Slow Eccentric']],
+        t: 'Watch the video to set up the bench correctly for your height. About 75 degree angle usually works well. Sink your hips down a bit to get a big stretch at the bottom. Go to complete failure — no reps left on the table.',
+        v: 'https://www.youtube.com/watch?v=UYUsCdfYcR4'
+      },
+      {
+        n: 'Dumbbell French Press',
+        s: '2 sets x 12-15',
+        i: [['timed','Slow Eccentric']],
+        t: 'You can allow the elbows to flare slightly — no need to pinch them in tight. A short bench works great here, but any bench or seat works as long as it doesn\'t obstruct the dumbbell path. Push to absolute failure every set.',
+        v: 'https://www.youtube.com/shorts/GLtJBm_Id6U'
+      }
+    ]
+  },
+  {
+    id: 'w2',
+    title: 'LEGS',
+    equipment: 'Dumbbells',
+    duration: '30 min',
+    difficulty: 'Advanced',
+    focus: 'Legs',
+    intro: 'Dumbbell only leg session. Short on time, long on suffering. Every set is taken to the limit — pick weights that challenge you and don\'t leave anything in the tank.',
+    ex: [
+      {
+        n: 'Bulgarian Split Squat',
+        s: '2 sets x 15 reps/leg + bodyweight drop set on final set',
+        i: [['drop','Drop Set']],
+        t: 'Complete 15 reps each leg with dumbbells. On the final set only, immediately drop the dumbbells and continue for 20 bodyweight reps. You must hit 20 — short 5-second pauses at the top are allowed to get there, but you don\'t stop until 20 is done.'
+      },
+      {
+        n: 'Dumbbell Stiff Legged Deadlift',
+        s: '3 sets x 20-30 reps',
+        i: [['timed','Slow Eccentric']],
+        t: 'Control the eccentric on every single rep — lower slowly and feel the hamstrings stretch. Only come up 3/4 of the way, never locking out fully. This keeps constant tension on the hamstrings throughout the entire set. Don\'t rush these.'
+      },
+      {
+        n: 'Stationary Reverse Lunge',
+        s: '2 sets x 10 reps/leg',
+        i: [],
+        t: 'Step back into the lunge and return to standing without letting the rear foot touch forward between reps. Keep all 10 reps on one leg before switching. Stay tall through the torso and drive through the front heel to stand.'
+      },
+      {
+        n: 'Goblet Squat — Rest-Pause 100',
+        s: '1 set x 100 total reps (rest-pause as needed)',
+        i: [['rp','Rest-Pause']],
+        t: 'Choose a genuinely challenging weight — this should not be easy. Work towards 100 total reps using rest-pause: rep out as far as you can, take a few breaths at the top, go again. Keep going until you hit 100. The weight should make every cluster a fight.'
+      }
+    ]
+  },
+
+  {
+    id: 'w3',
+    title: 'LEG DESTROYER I',
+    equipment: 'Bodyweight & Bands',
+    duration: '35 min',
+    difficulty: 'Advanced',
+    focus: 'Legs',
+    intro: 'No weights needed — just a band, a chair or bed, and the will to finish. This session will smoke your quads, hamstrings, and glutes as hard as any gym leg day. The rep ranges are high for a reason — embrace it.',
+    ex: [
+      {
+        n: 'Bulgarian Split Squat (half, half, fulls)',
+        s: '3 sets x 10-12 reps/leg',
+        i: [['timed','Pulse Reps']],
+        t: '2 pulse reps + 1 full rep = 1 rep. Rear foot elevated on a chair, bed, couch, rock, log — whatever does the job. Front foot far enough forward that your knee stays behind your toes at the bottom. Sink as deep as possible, control the descent every rep. Rest 30 sec between legs, 90 sec between sets. If you have weights available, hold them in your hands.',
+        sw: 'Add weight in hands if available',
+        v: 'https://www.youtube.com/watch?v=UVMEtuXtHsE'
+      },
+      {
+        n: 'Band Romanian Deadlift',
+        s: '3 sets x 20 reps',
+        i: [['timed','Slow Eccentric']],
+        t: 'Stand on the band with both feet hip-width, hold the ends at your sides. Hinge at the hips, push them back, lower slowly — 3 seconds down. Only come up 3/4 of the way to keep constant tension on the hamstrings. Feel the stretch, don\'t rush the lockout.',
+        v: 'https://www.youtube.com/shorts/anuhE0XoWik'
+      },
+      {
+        n: 'Band Lateral Walk + Squat',
+        s: '4 sets x 10 steps each direction + 10 squats',
+        i: [['ss','Combo Set']],
+        t: 'Band around ankles or just above knees. Walk laterally in a small squat — 10 steps right, 10 steps left, then immediately drop into 10 squats. Keep tension in the band throughout — don\'t let your knees cave. Continuous, no rest mid-set.',
+        v: 'https://www.youtube.com/shorts/bOGmr3rlFNM'
+      },
+      {
+        n: 'Rear Foot Elevated Glute Bridge',
+        s: '3 sets x 20 reps',
+        i: [['timed','Hold']],
+        t: 'On your back, heels on a chair or any elevated surface. Drive hips to the ceiling and hold 2 seconds at the top every single rep. Squeeze glutes hard. Add a band above the knees for extra glute med activation if available.',
+        v: 'https://www.youtube.com/shorts/D5TxQWvVSbc'
+      },
+      {
+        n: 'Sissy Squat',
+        s: '2 sets x 10-20 reps',
+        i: [],
+        t: 'Hold a wall or chair for balance. Lean back slightly and lower by bending the knees forward over the toes. Pure quad isolation. If too difficult, substitute squat pulses: stay at the bottom quarter and pulse for 20 continuous reps.',
+        sw: 'Squat Pulses 2 x 30',
+        v: 'https://www.youtube.com/shorts/hclu5RS93TQ'
+      },
+      {
+        n: 'FINISHER — Prisoner Walking Lunges',
+        s: '1 round x 5 minutes continuous',
+        i: [['timed','Timed']],
+        t: 'Keep the reps smooth, keep going. This should hurt. If it feels easy, hold something heavy across your shoulders — get creative. Walking version preferred, but use the stationary version if space is limited.',
+        sw: 'Stationary lunges if space is limited',
+        v: 'https://www.youtube.com/shorts/0jUN_vdGCBY',
+        fin: 1
+      }
+    ]
+  },
+
+  {
+    id: 'w4',
+    title: 'LEG DESTROYER II',
+    equipment: 'Bodyweight & Bands',
+    duration: '40 min',
+    difficulty: 'Advanced',
+    focus: 'Legs',
+    intro: 'Posterior chain focus — hamstrings, glutes, and single-leg strength. This one exposes weaknesses fast. A band and a floor is all you need.',
+    ex: [
+      {
+        n: 'Single-Leg Romanian Deadlift',
+        s: '3 sets x 12 reps/leg',
+        i: [],
+        t: 'Stand on one leg, soft knee, hinge at the hips and extend the non-working leg behind you. Control every inch — slow down, slow up. Touch fingers to the floor if you can. Complete all reps on one leg before switching. Balance and unilateral hamstring strength in one movement.'
+      },
+      {
+        n: 'Band Hip Thrust',
+        s: '4 sets x 25 reps',
+        i: [['drop','Drop Set']],
+        t: 'Upper back against a couch or chair edge, band across your hips anchored by your hands. Drive hips to the ceiling, hard 1-second squeeze at the top every rep. Last set: band off, bodyweight hip thrusts to absolute failure. Don\'t stop until you cannot push your hips up anymore.'
+      },
+      {
+        n: 'Reverse Lunge to Knee Drive',
+        s: '3 sets x 12 reps/leg',
+        i: [],
+        t: 'Step back into a reverse lunge, then as you drive back up bring the rear knee explosively to hip height. That\'s one rep. Stay on one leg the entire set before switching. Balance, power, and single-leg strength in one movement.'
+      },
+      {
+        n: 'Band Hamstring Curl (Floor)',
+        s: '3 sets x 15 reps',
+        i: [['timed','Slow Eccentric']],
+        t: 'Anchor band to heavy furniture, loop around ankles, lie face down. Curl heels toward your glutes against the band. 3-second eccentric on the way down. No band available? Do Nordic curl negatives instead: hook feet under something, fall forward slowly controlling with your hamstrings, push up with hands.'
+      },
+      {
+        n: 'Sumo Squat Pulse',
+        s: '3 sets x 30 pulses',
+        i: [['timed','Timed']],
+        t: 'Wide stance, toes angled out 45 degrees. Drop to parallel and stay there — pulse up and down 3 inches, never coming all the way up. 30 continuous pulses. Band above knees for extra inner thigh work. The burn is the point.'
+      },
+      {
+        n: 'FINISHER — Single-Leg Glute Bridge',
+        s: '2 sets x 20 reps/leg + 20 sec hold',
+        i: [['timed','Timed']],
+        t: 'On your back, one leg extended. Bridge up 20 reps on the working leg, then hold at the top for 20 seconds before switching. No rest between legs. Band above knees if available.',
+        fin: 1
+      }
+    ]
+  },
+
+  {
+    id: 'w5',
+    title: 'UPPER BODY I',
+    equipment: 'Bodyweight & Bands',
+    duration: '40 min',
+    difficulty: 'Intermediate',
+    focus: 'Upper Body',
+    intro: 'Full upper body hitting push and pull together. Bands replace cables and the resistance is real. Keep rest tight, control every rep, and go to failure where marked.',
+    ex: [
+      {
+        n: 'Push-Up Mechanical Drop Set',
+        s: '3 sets — Wide to Regular to Diamond, to failure each',
+        i: [['mech','Mechanical Drop']],
+        t: 'Wide push-ups to failure, immediately regular push-ups to failure, immediately diamond push-ups to failure. No rest between variations. 90 seconds between sets. If standard push-ups are too easy, elevate feet on a chair for all variations to shift more load onto the shoulders and upper chest.'
+      },
+      {
+        n: 'Band Pull-Apart',
+        s: '4 sets x 20 reps — SUPERSET into face pulls',
+        i: [['ss','Superset A']],
+        t: 'Hold band at shoulder height, arms straight, pull apart until band touches your chest. Squeeze shoulder blades together hard at the end. Slow and controlled — rear delt and upper back, not a speed drill. Directly into face pulls with no rest.'
+      },
+      {
+        n: 'Band Face Pull',
+        s: '4 sets x 20 reps — SUPERSET with pull-apart',
+        i: [['ss','Superset A']],
+        t: 'Anchor band at face height on a door handle or post. Pull toward your face, elbows high and flared, hands finishing beside ears. External rotation at the end. Rear delt and rotator cuff work — don\'t rush it.'
+      },
+      {
+        n: 'Band Chest Fly',
+        s: '3 sets x 15 reps',
+        i: [['rp','Rest-Pause']],
+        t: 'Anchor band behind you at chest height on a door frame or post. Step forward to create tension, arc arms forward like a cable fly. Squeeze at the front. Last 2 sets: hit 15, rest 15 seconds, squeeze out as many more as possible.'
+      },
+      {
+        n: 'Band Bent-Over Row',
+        s: '3 sets x 20 reps',
+        i: [],
+        t: 'Stand on band, hinge forward 45 degrees, row both handles to your hips. Drive elbows back, hard squeeze at the top. Use a heavy band or double up for real resistance. Your main lat movement today — treat it seriously.'
+      },
+      {
+        n: 'Pike Push-Up',
+        s: '3 sets x 12 reps',
+        i: [],
+        t: 'From push-up position, walk feet in and raise hips so your body forms an inverted V. Lower your head toward the floor by bending your elbows. Hits shoulders directly. The more vertical your torso, the more shoulder emphasis. Feet on a chair increases the challenge significantly.'
+      },
+      {
+        n: 'FINISHER — Push-Up Burnout',
+        s: '1 set x max reps, no stopping',
+        i: [['giant','Burnout']],
+        t: 'Regular push-ups, as many as physically possible without stopping. When you can\'t do full reps, drop to your knees and keep going. The set ends when you literally cannot push anymore.',
+        fin: 1
+      }
+    ]
+  },
+
+  {
+    id: 'w6',
+    title: 'UPPER BODY II',
+    equipment: 'Bodyweight & Bands',
+    duration: '45 min',
+    difficulty: 'Advanced',
+    focus: 'Upper Body',
+    intro: 'Heavier band work and advanced bodyweight progressions. Built around time under tension and pushing to failure on every set. Back, chest, shoulders, and arms all get hit hard.',
+    ex: [
+      {
+        n: 'Archer Push-Up',
+        s: '3 sets x 8 reps/side',
+        i: [],
+        t: 'Wide push-up position. As you lower, shift your weight to one arm while the other arm extends straight to the side. Press back up through the working arm. Slow and controlled — this is a single-arm push-up progression. Too difficult? Do standard push-ups with a band looped across your upper back for added resistance.'
+      },
+      {
+        n: 'Band Single-Arm Row',
+        s: '4 sets x 15 reps/arm',
+        i: [['timed','Slow Eccentric']],
+        t: 'Anchor band low — step on it or fix to furniture. Row one arm at a time, elbow driving back and up. 3-second eccentric every rep. Full stretch at the bottom, hard squeeze at the top. Lat and mid-back work — no rushing.'
+      },
+      {
+        n: 'Band Overhead Press',
+        s: '3 sets x 15 reps',
+        i: [['drop','Drop Set']],
+        t: 'Stand on band, press both handles to full lockout overhead. Control the descent. Last set: press to failure, then immediately do 15 band front raises with the same band. Shoulders will be on fire.'
+      },
+      {
+        n: 'Band Lateral Raise',
+        s: '3 sets x 20 reps — SUPERSET into rear delt fly',
+        i: [['ss','Superset A']],
+        t: 'Stand on band with one foot, raise both arms to shoulder height. Slight forward lean, pinkies slightly higher than thumbs. Don\'t shrug. Slow on the way down. Directly into rear delt fly with no rest.'
+      },
+      {
+        n: 'Band Rear Delt Fly',
+        s: '3 sets x 20 reps — SUPERSET with lateral raise',
+        i: [['ss','Superset A']],
+        t: 'Hold band at shoulder height, step back to create tension. Hinge forward and fly arms back. Pinkies up at the end range. Squeeze the rear delts hard. No momentum at all.'
+      },
+      {
+        n: 'Tricep Dips',
+        s: '3 sets x failure',
+        i: [['rp','Rest-Pause']],
+        t: 'Hands on a chair or bed edge behind you, legs extended straight. Lower until elbows reach 90 degrees, press back up. Last 2 sets: fail, rest 15 seconds, go again. Add a band across your lap for extra resistance if dips feel easy.'
+      },
+      {
+        n: 'FINISHER — Band Curl 21s',
+        s: '3 sets of 21 reps',
+        i: [['21s','21s']],
+        t: 'Stand on band: 7 reps bottom half (0-90 degrees), 7 reps top half (90-peak), 7 full reps. No rest between phases. Pick a band tension that makes the last 7 full reps a genuine fight.',
+        fin: 1
+      }
+    ]
+  },
+
+  {
+    id: 'w7',
+    title: 'ARMS & CORE',
+    equipment: 'Bodyweight & Bands',
+    duration: '30 min',
+    difficulty: 'Intermediate',
+    focus: 'Arms & Core',
+    intro: 'Dedicated arms and core with nothing but a band and the floor. High reps, supersets, and a brutal core finisher. Perfect standalone session or add-on after cardio.',
+    ex: [
+      {
+        n: 'Band Bicep Curl 21s',
+        s: '3 sets of 21 reps',
+        i: [['21s','21s']],
+        t: 'Stand on band: 7 reps bottom half, 7 reps top half, 7 full curls. Use a heavier band or double up for real resistance. No rest between phases. Hard squeeze at the top of every full rep.'
+      },
+      {
+        n: 'Band Overhead Tricep Extension',
+        s: '3 sets x 15 reps — SUPERSET with curls',
+        i: [['ss','Superset A']],
+        t: 'Anchor band low or stand on it. Both hands overhead, extend to full lockout — elbows stay pointed to the ceiling. Full stretch at the bottom. Immediately into hammer curls after.'
+      },
+      {
+        n: 'Band Hammer Curl',
+        s: '3 sets x 15 reps — SUPERSET into tricep extension',
+        i: [['ss','Superset A']],
+        t: 'Neutral grip on the band, both arms simultaneously. Brachialis and brachioradialis — the muscles that make arms look thick from the front. Control the eccentric all the way down.'
+      },
+      {
+        n: 'Diamond Push-Up',
+        s: '3 sets x failure',
+        i: [['rp','Rest-Pause']],
+        t: 'Hands close together forming a diamond under your chest. Elbows stay tight to your body the entire rep. Lower to the floor, press up. Last 2 sets: fail, rest 15 seconds, go again. This is your heaviest tricep movement of the day.'
+      },
+      {
+        n: 'Plank to Push-Up',
+        s: '3 sets x 10 reps',
+        i: [],
+        t: 'Start in a forearm plank. Press up to full push-up position one arm at a time, then lower back to forearms. Alternate which arm leads each rep. Hips stay square — don\'t rotate. Core braced the entire time.'
+      },
+      {
+        n: 'Dead Bug',
+        s: '3 sets x 10 reps/side',
+        i: [],
+        t: 'On your back, arms straight up, knees bent at 90 degrees. Slowly lower your opposite arm and leg toward the floor while pressing your lower back into the ground. Return and switch. Slow and deliberate — if your lower back lifts off the floor, you\'ve gone too far.'
+      },
+      {
+        n: 'FINISHER — Core Tri-Set',
+        s: '3 rounds: Hollow Hold (30 sec) + Bicycle Crunch (20) + Mountain Climbers (20/leg)',
+        i: [['giant','Giant Set']],
+        t: 'No rest between movements, 45 seconds between rounds. Hollow hold: lower back pressed flat, arms overhead, legs straight and low. Bicycle crunches: slow, full rotation. Mountain climbers: drive knees to chest with control, not a sprint.',
+        fin: 1
+      }
+    ]
+  }
+
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+var activeFocus = 'All';
+var activeFilters = { equip: [], duration: [], diff: [] };
+var completed = {};
+var checked = {};
+
+try {
+  completed = JSON.parse(localStorage.getItem('bxb_c') || '{}');
+  checked   = JSON.parse(localStorage.getItem('bxb_x') || '{}');
+} catch(e) {}
+
+function save() {
+  try {
+    localStorage.setItem('bxb_c', JSON.stringify(completed));
+    localStorage.setItem('bxb_x', JSON.stringify(checked));
+  } catch(e) {}
+}
+
+// ─── BUILD NAV & CHIPS ────────────────────────────────────────────────────────
+function buildNav() {
+  var focuses = ['All'];
+  var seen = {};
+  W.forEach(function(w) {
+    if(w.focus && !seen[w.focus]) { focuses.push(w.focus); seen[w.focus] = 1; }
+  });
+  document.getElementById('focus-nav').innerHTML = focuses.map(function(f) {
+    return '<button class="focus-tab' + (f===activeFocus?' active':'') + '" onclick="setFocus(\'' + f + '\',this)">' + f + '</button>';
+  }).join('');
+}
+
+function buildChips() {
+  var equips = [], durs = [], diffs = [];
+  var seenE={}, seenD={}, seenF={};
+  W.forEach(function(w) {
+    if(w.equipment && !seenE[w.equipment]) { equips.push(w.equipment); seenE[w.equipment]=1; }
+    if(w.duration  && !seenD[w.duration])  { durs.push(w.duration);    seenD[w.duration]=1;  }
+    if(w.difficulty && !seenF[w.difficulty]) { diffs.push(w.difficulty); seenF[w.difficulty]=1; }
+  });
+  durs.sort(function(a,b){ return parseInt(a)-parseInt(b); });
+  var order = ['Beginner','Intermediate','Advanced'];
+  diffs.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+
+  document.getElementById('chips-equip').innerHTML    = equips.map(function(e){ return '<button class="chip" onclick="toggleFilter(\'equip\',this)">'+e+'</button>'; }).join('');
+  document.getElementById('chips-duration').innerHTML = durs.map(function(d){   return '<button class="chip" onclick="toggleFilter(\'duration\',this)">'+d+'</button>'; }).join('');
+  document.getElementById('chips-diff').innerHTML     = diffs.map(function(f){  return '<button class="chip" onclick="toggleFilter(\'diff\',this)">'+f+'</button>'; }).join('');
+}
+
+// ─── FOCUS NAV ────────────────────────────────────────────────────────────────
+function setFocus(val, el) {
+  activeFocus = val;
+  document.querySelectorAll('.focus-tab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  renderGrid();
+}
+
+// ─── FILTER CHIPS ─────────────────────────────────────────────────────────────
+function toggleFilter(type, el) {
+  var value = el.textContent;
+  var cls = type==='equip'?'active-equip':type==='duration'?'active-duration':'active-diff';
+  var idx = activeFilters[type].indexOf(value);
+  if(idx > -1) {
+    activeFilters[type].splice(idx, 1);
+    el.classList.remove(cls);
+  } else {
+    activeFilters[type].push(value);
+    el.classList.add(cls);
+  }
+  renderGrid();
+}
+
+function clearFilters() {
+  activeFilters = { equip: [], duration: [], diff: [] };
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.classList.remove('active-equip','active-duration','active-diff');
+  });
+  renderGrid();
+}
+
+function getFiltered() {
+  return W.filter(function(w) {
+    if(activeFocus !== 'All' && w.focus !== activeFocus) return false;
+    if(activeFilters.equip.length    && activeFilters.equip.indexOf(w.equipment)  === -1) return false;
+    if(activeFilters.duration.length && activeFilters.duration.indexOf(w.duration) === -1) return false;
+    if(activeFilters.diff.length     && activeFilters.diff.indexOf(w.difficulty)   === -1) return false;
+    return true;
+  });
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function diffCls(d){ return d==='Beginner'?'badge-beginner':d==='Intermediate'?'badge-intermediate':'badge-advanced'; }
+function iHtml(a){ return (a||[]).map(function(x){ return '<span class="itag it-'+x[0]+'">'+x[1]+'</span>'; }).join(''); }
+
+// ─── RENDER GRID ──────────────────────────────────────────────────────────────
+function renderGrid() {
+  var list = getFiltered();
+  document.getElementById('results-count').textContent = list.length + ' workout' + (list.length!==1?'s':'');
+
+  if(W.length===0) {
+    document.getElementById('grid').innerHTML = '<div class="empty-state"><h3>No Workouts Yet</h3><p>Use the template to build your first workout.</p></div>';
+    return;
+  }
+  if(list.length===0) {
+    document.getElementById('grid').innerHTML = '<div class="empty-state"><h3>No Matches</h3><p>Try adjusting or clearing your filters.</p></div>';
+    return;
+  }
+
+  document.getElementById('grid').innerHTML = list.map(function(w) {
+    var d = completed[w.id];
+    return '<div class="workout-card'+(d?' done':'')+'" onclick="showDetail(\''+w.id+'\')">'+
+      (d?'<div class="done-ring"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>':'')+
+      '<div class="card-badges">'+
+        '<span class="badge '+diffCls(w.difficulty)+'">'+w.difficulty+'</span>'+
+        '<span class="badge badge-equip">'+w.equipment+'</span>'+
+        '<span class="badge badge-duration">'+w.duration+'</span>'+
+      '</div>'+
+      '<h3>'+w.title+'</h3>'+
+      '<div class="card-focus">'+w.focus+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ─── DETAIL ──────────────────────────────────────────────────────────────────
+function showDetail(id) {
+  var w=null;
+  for(var i=0;i<W.length;i++){ if(W[i].id===id){ w=W[i]; break; } }
+  if(!w) return;
+
+  if(!checked[w.id]) checked[w.id]={};
+  var ch=checked[w.id], total=w.ex.length;
+  var done=Object.keys(ch).filter(function(k){ return ch[k]; }).length;
+
+  var html='';
+  for(var j=0;j<w.ex.length;j++) {
+    var ex=w.ex[j], isChk=!!ch[j];
+    var vbtn = ex.v
+      ? '<a class="video-btn" href="'+ex.v+'" target="_blank" rel="noopener">'+
+          '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#ff0000" d="M22.54 6.42a2.78 2.78 0 00-1.95-1.97C18.88 4 12 4 12 4s-6.88 0-8.59.45A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.97C5.12 20 12 20 12 20s6.88 0 8.59-.45a2.78 2.78 0 001.95-1.97A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon fill="white" points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>'+
+          'Watch demo</a>'
+      : '';
+    var swap = ex.sw ? '<div class="ex-swap">Swap: '+ex.sw+'</div>' : '';
+
+    html +=
+      '<div class="ex-row'+(isChk?' checked':'')+'" id="row'+j+'">'+
+        '<div class="ex-row-top" onclick="toggleExpand('+j+')">'+
+          '<div class="ex-num">'+String(j+1).padStart(2,'0')+'</div>'+
+          '<div>'+
+            '<div class="ex-name">'+ex.n+iHtml(ex.i)+'</div>'+
+            '<div class="ex-spec">'+ex.s+'</div>'+
+          '</div>'+
+          '<div class="ex-check'+(isChk?' ex-check-done':'')+'" id="chk'+j+'" onclick="event.stopPropagation();doCheck(\''+w.id+'\','+j+')">'+
+            '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" stroke="'+(isChk?'#000':'transparent')+'"/></svg>'+
+          '</div>'+
+        '</div>'+
+        '<div class="ex-expanded" id="exp'+j+'">'+
+          '<div class="ex-expanded-inner">'+
+            '<div class="ex-note">'+ex.t+'</div>'+
+            swap+
+            '<div style="margin-top:10px">'+vbtn+'</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+  }
+
+  var banner = (done===total && total>0)
+    ? '<div class="complete-banner"><h3>WORKOUT COMPLETE</h3><p>You put in the work. Brick by brick.</p></div>' : '';
+
+  document.getElementById('det-content').innerHTML =
+    '<div class="det-header">'+
+      '<div class="det-badges">'+
+        '<span class="badge '+diffCls(w.difficulty)+'">'+w.difficulty+'</span>'+
+        '<span class="badge badge-equip">'+w.equipment+'</span>'+
+        '<span class="badge badge-duration">'+w.duration+'</span>'+
+      '</div>'+
+      '<h2>'+w.title+'</h2>'+
+      '<div class="det-meta">💪 '+w.focus+'</div>'+
+    '</div>'+
+    '<div class="det-intro">'+w.intro+'</div>'+
+    banner+
+    '<div class="progress-wrap">'+
+      '<div class="progress-bar-track"><div class="progress-bar-fill" id="pfill" style="width:'+Math.round(done/total*100)+'%"></div></div>'+
+      '<div class="progress-text"><span class="progress-count" id="pcnt">'+done+'</span> / '+total+'</div>'+
+    '</div>'+
+    '<div class="exercises-wrap">'+html+'</div>';
+
+  ['grid-section','main-filters','main-results','main-header','focus-nav'].forEach(function(id){
+    document.getElementById(id).style.display='none';
+  });
+  document.getElementById('detail-view').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function closeDetail() {
+  document.getElementById('grid-section').style.display  = 'block';
+  document.getElementById('main-filters').style.display  = 'flex';
+  document.getElementById('main-results').style.display  = 'flex';
+  document.getElementById('main-header').style.display   = 'block';
+  document.getElementById('focus-nav').style.display     = 'flex';
+  document.getElementById('detail-view').style.display   = 'none';
+  renderGrid();
+}
+
+function toggleExpand(j) {
+  var p=document.getElementById('exp'+j);
+  p.classList.contains('open')?p.classList.remove('open'):p.classList.add('open');
+}
+
+function doCheck(wid,j) {
+  if(!checked[wid]) checked[wid]={};
+  checked[wid][j]=!checked[wid][j];
+  save();
+  var w=null; for(var i=0;i<W.length;i++){ if(W[i].id===wid){ w=W[i]; break; } }
+  var total=w.ex.length, done=Object.keys(checked[wid]).filter(function(k){ return checked[wid][k]; }).length;
+  var row=document.getElementById('row'+j), chk=document.getElementById('chk'+j);
+  var on=checked[wid][j];
+  on?row.classList.add('checked'):row.classList.remove('checked');
+  if(on){ chk.classList.add('ex-check-done'); chk.querySelector('polyline').setAttribute('stroke','#000'); }
+  else  { chk.classList.remove('ex-check-done'); chk.querySelector('polyline').setAttribute('stroke','transparent'); }
+  document.getElementById('pfill').style.width=Math.round(done/total*100)+'%';
+  document.getElementById('pcnt').textContent=done;
+  if(done===total){ completed[wid]=true; } else { delete completed[wid]; }
+  save();
+}
+
+// ─── TIMER ───────────────────────────────────────────────────────────────────
+var ts=90,tr=false,ti=null,tv=false;
+function toggleTimer(){ tv=!tv; document.getElementById('timer-panel').style.display=tv?'block':'none'; document.getElementById('timer-toggle').style.display=tv?'none':'flex'; }
+function setTimer(s){ if(tr){ clearInterval(ti); tr=false; document.getElementById('start-btn').textContent='Start'; } ts=s; utd(); }
+function startStop(){
+  if(tr){ clearInterval(ti); tr=false; document.getElementById('start-btn').textContent='Start'; }
+  else{ if(ts<=0) ts=90; tr=true; document.getElementById('start-btn').textContent='Pause';
+    ti=setInterval(function(){ ts--; utd(); if(ts<=0){ clearInterval(ti); tr=false; document.getElementById('start-btn').textContent='Start'; beep(); }},1000); }
+}
+function resetTimer(){ clearInterval(ti); tr=false; ts=90; document.getElementById('start-btn').textContent='Start'; utd(); }
+function utd(){ var m=Math.floor(ts/60),s=ts%60,el=document.getElementById('timer-display'); el.textContent=String(m).padStart(2,'0')+':'+String(Math.max(0,s)).padStart(2,'0'); el.className='timer-display'+(ts<=0?' done-color':ts<=10?' warning':''); }
+function beep(){ try{ var ctx=new(window.AudioContext||window.webkitAudioContext)(); function t(f,s,d){ var o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g);g.connect(ctx.destination); o.frequency.value=f; g.gain.setValueAtTime(0.4,ctx.currentTime+s); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+s+d); o.start(ctx.currentTime+s); o.stop(ctx.currentTime+s+d); } t(880,0,0.15);t(880,0.2,0.15);t(1100,0.4,0.3); }catch(e){} }
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+buildNav();
+buildChips();
+renderGrid();
+</script>
+</body>
+</html>
