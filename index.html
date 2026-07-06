@@ -58,7 +58,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 /* GRID */
 .grid-section{padding:0 1.25rem 1.25rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.workout-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden}
+.workout-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .workout-card:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-2px)}
 .workout-card.done{opacity:0.55}
 .done-ring{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
@@ -100,7 +100,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .exercises-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:5rem}
 .ex-row{border-bottom:1px solid var(--border)}
 .ex-row:last-child{border-bottom:none}
-.ex-row-top{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:start;padding:1rem 1.25rem;cursor:pointer;transition:background 0.12s;user-select:none}
+.ex-row-top{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:start;padding:1rem 1.25rem;cursor:pointer;transition:background 0.12s;user-select:none;-webkit-tap-highlight-color:transparent}
 .ex-row-top:hover{background:var(--surface2)}
 .ex-row.checked .ex-row-top{opacity:0.45}
 .ex-row.checked .ex-name{text-decoration:line-through;color:var(--text3)}
@@ -126,7 +126,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .ex-expanded-inner{padding-top:0.875rem}
 
 /* VIDEO BUTTON — opens YouTube directly */
-.video-btn{display:inline-flex;align-items:center;gap:8px;margin-top:0.875rem;padding:9px 16px;border-radius:var(--radius-xs);border:1px solid #cc0000;background:#1a0000;color:#ff4444;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all 0.15s}
+.video-btn{display:inline-flex;align-items:center;gap:8px;margin-top:0.875rem;padding:10px 16px;border-radius:var(--radius-xs);border:1px solid #cc0000;background:#1a0000;color:#ff4444;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
 .video-btn:hover{background:#2a0000;border-color:#ff0000;color:#ff6666}
 .video-btn svg{flex-shrink:0}
 
@@ -153,12 +153,74 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .timer-toggle svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.5}
 
 @media(max-width:480px){
-  .app-header h1{font-size:40px}
-  .grid{grid-template-columns:1fr}
-  .filter-label{min-width:70px}
-  .timer-panel{bottom:0;right:0;left:0;border-radius:var(--radius) var(--radius) 0 0;min-width:unset}
-  .timer-toggle{bottom:1rem;right:1rem}
+  /* SPLASH */
+  .splash-logo{width:90px;height:90px;margin-bottom:1.5rem}
+  .splash h1{font-size:38px}
+  .splash p{font-size:11px;margin-bottom:2rem}
+  .splash-btn{padding:13px 36px;font-size:13px}
+
+  /* HEADER */
+  .app-header{padding:1.5rem 1rem 1.25rem}
+  .app-header h1{font-size:38px;letter-spacing:3px}
+  .app-header p{font-size:10px}
+
+  /* FOCUS NAV */
+  .focus-nav{padding:0.75rem 1rem;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;scrollbar-width:none}
+  .focus-nav::-webkit-scrollbar{display:none}
+  .focus-tab{font-size:12px;padding:7px 16px;flex-shrink:0}
+
+  /* FILTERS */
+  .filters{padding:0.75rem 1rem;gap:8px}
+  .filter-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:center}
+  .filter-row::-webkit-scrollbar{display:none}
+  .filter-label{font-size:9px;min-width:65px;letter-spacing:1px}
+  .filter-chips{flex-wrap:nowrap;gap:5px}
+  .chip{font-size:11px;padding:5px 11px;white-space:nowrap;flex-shrink:0}
+
+  /* RESULTS */
+  .results-bar{padding:0.5rem 1rem}
+
+  /* GRID */
+  .grid-section{padding:0 1rem 1rem}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .workout-card{padding:1rem}
+  .workout-card h3{font-size:20px}
+
+  /* DETAIL */
+  .detail-view{padding:1rem}
+  .det-back{font-size:12px;padding:6px 12px;margin-bottom:1rem}
+  .det-header{padding:1rem}
   .det-header h2{font-size:26px}
+  .det-intro{font-size:12px;padding:0.75rem}
+
+  /* PROGRESS */
+  .progress-wrap{padding:0.875rem 1rem}
+
+  /* EXERCISES */
+  .ex-row-top{padding:0.875rem 1rem;gap:10px}
+  .ex-num{font-size:18px}
+  .ex-name{font-size:14px}
+  .ex-spec{font-size:11px}
+  .ex-check{width:32px;height:32px;flex-shrink:0}
+  .ex-expanded{padding:0 1rem 1rem 1rem}
+  .ex-note{font-size:12px}
+  .video-btn{width:100%;justify-content:center;padding:11px 16px;font-size:13px;margin-top:0.75rem}
+
+  /* TIMER — docked to bottom */
+  .timer-panel{bottom:0;right:0;left:0;border-radius:var(--radius) var(--radius) 0 0;min-width:unset;padding:1rem}
+  .timer-display{font-size:44px}
+  .timer-toggle{bottom:1.25rem;right:1.25rem;width:48px;height:48px}
+
+  /* COMPLETE BANNER */
+  .complete-banner{padding:1.25rem}
+  .complete-banner h3{font-size:24px}
+}
+
+@media(max-width:360px){
+  .app-header h1{font-size:32px}
+  .splash h1{font-size:32px}
+  .det-header h2{font-size:22px}
+  .focus-tab{font-size:11px;padding:6px 13px}
 }
 </style>
 </head>
